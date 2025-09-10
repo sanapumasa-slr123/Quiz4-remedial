@@ -40,6 +40,56 @@
             </div>
         </div>
     </div>
+
+    <!-- Jobs Created (Admin) -->
+    {% if job_posted %}
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">Jobs Created</div>
+                <div class="card-body">
+                    {% if job_posted %}
+                        <ul class="list-group">
+                        {% for job in job_posted %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ job.title }}
+                                <span class="badge bg-secondary">{{ job.created_at|date:'Y-m-d' }}</span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item">No jobs created yet.</li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Jobs Applied (Regular User) -->
+    {% if applied_jobs %}
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">Jobs Applied</div>
+                <div class="card-body">
+                    {% if applied_jobs %}
+                        <ul class="list-group">
+                        {% for app in applied_jobs %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ app.job.title }}
+                                <span class="badge bg-secondary">{{ app.applied_at|date:'Y-m-d' }}</span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item">No jobs applied yet.</li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 </div>
 
 <style>

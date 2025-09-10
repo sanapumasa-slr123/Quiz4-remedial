@@ -9,8 +9,9 @@ def get_filename_ext(filepath):
     return name, ext
 
 def upload_image_path(instance, filename):
-    pass
-
+    name, ext = get_filename_ext(filename)
+    new_filename = f"{random.randint(1, 1000000)}{ext}"
+    return f"profile_picture/{new_filename}"
 class UserManager(BaseUserManager):
     def create_user(self, email, username, password=None, is_active=True, is_staff=False, is_admin=False):
         if not email:
@@ -52,10 +53,10 @@ class CustomUser(AbstractUser):
     staff = models.BooleanField(default=False)
     active = models.BooleanField(default=True)
     admin = models.BooleanField(default=False)
-    
+
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
-    
+
     objects = UserManager()
 
     def __str__(self):
@@ -78,7 +79,7 @@ class CustomUser(AbstractUser):
     @property
     def is_admin(self):
         return self.admin
-    
+
 
 
 

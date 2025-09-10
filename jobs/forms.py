@@ -78,8 +78,9 @@ class JobForm(forms.ModelForm):
         cleaned_data = super().clean()
         min_offer = cleaned_data.get('min_offer')
         max_offer = cleaned_data.get('max_offer')
-
-        if min_offer is not None and max_offer is not None and min_offer > max_offer:
-            raise forms.ValidationError("Minimum offer cannot be greater than maximum offer.")
-
+        if min_offer is not None and max_offer is not None:
+            if min_offer < 0 or max_offer < 0:
+                raise forms.ValidationError('Salary values must be positive.')
+            if min_offer > max_offer:
+                raise forms.ValidationError('Minimum salary cannot be greater than maximum salary.')
         return cleaned_data

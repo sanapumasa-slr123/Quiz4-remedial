@@ -4,26 +4,37 @@ from django.urls import reverse_lazy
 from django.views.generic import UpdateView, DeleteView
 from django.contrib import messages
 from django.views.generic.edit import CreateView
+from django.contrib.auth.mixins import UserPassesTestMixin
 from .forms import JobForm
 from .models import Job, JobApplicant
 
 # Create your views here.
 
-class JobCreateView(CreateView):
-    pass
+class JobCreateView(UserPassesTestMixin, CreateView):
+    form_class = JobForm
+    template_name = 'jobs/job_create.html'
+    success_url = reverse_lazy('jobs:job_list_view')
+
+    def test_func(self):
+        return self.request.user.is_authenticated and self.request.user.is_admin
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
 def job_list_view(request):
     jobs = Job.objects.all()
     query = request.GET.get('q', None)
-    if query is not None:
+    if query:
         jobs = jobs.filter(
-            Q(job_title__icontains=query),
-            Q(job_description__icontains=query),
+            Q(job_title__icontains=query) |
+            Q(job_description__icontains=query) |
             Q(location__icontains=query)
         )
     context = {
         'jobs': jobs,
     }
-    return render(request, 'jobs/job_list.html')
+    return render(request, 'jobs/job_list.html', context)
 
 def job_detail_view(request, pk):
     try:
@@ -80,6 +91,10 @@ def job_apply(request, pk):
     if request.method == 'POST':
         if not request.user.is_authenticated:
             return render(request, 'auth/401.html', status=401)
+        # Prevent duplicate applications
+        if JobApplicant.objects.filter(job=job, user=request.user).exists():
+            messages.error(request, 'You have already applied to this job.')
+            return redirect('jobs:job_detail_view', pk=job.pk)
         resume = request.FILES.get('resume')
         if not resume:
             messages.error(request, 'Please upload your resume.')
